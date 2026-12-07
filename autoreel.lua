@@ -1,5 +1,3 @@
-
-
 -- Locked In Fishing | Delta iOS
 
 -- Auto Reel V6
