@@ -1,24 +1,24 @@
 
 -- Locked In Fishing | Delta iOS
--- Auto Reel v3: targeted status detection
+-- Auto Reel V4
 
 local Players = game:GetService("Players")
 local player = Players.LocalPlayer
 local gui = player:WaitForChild("PlayerGui")
 
-local function child(parent, name)
-    return parent and parent:FindFirstChild(name)
+local function getStatusLabel()
+    local hud = gui:FindFirstChild("FishingHUD")
+    if not hud then return nil end
+
+    local canvas = hud:FindFirstChild("Canvas")
+    local fight = canvas and canvas:FindFirstChild("Fight")
+    local frame1 = fight and fight:FindFirstChild("Frame")
+    local frame2 = frame1 and frame1:FindFirstChild("Frame")
+
+    return frame2 and frame2:FindFirstChild("Label")
 end
 
--- Target the fishing status label only
-local hud = child(gui, "FishingHUD")
-local canvas = child(hud, "Canvas")
-local fight = child(canvas, "Fight")
-local frame1 = child(fight, "Frame")
-local frame2 = child(frame1, "Frame")
-local statusLabel = child(frame2, "Label")
-
-local function isVisible(obj)
+local function visible(obj)
     local current = obj
 
     while current and current ~= gui do
@@ -36,34 +36,14 @@ local function isVisible(obj)
     return true
 end
 
-local function findReel()
-    for _, obj in ipairs(gui:GetDescendants()) do
-        if obj:IsA("GuiButton") then
-            local text = ""
-
-            if obj:IsA("TextButton") then
-                text = obj.Text
-            end
-
-            for _, item in ipairs(obj:GetDescendants()) do
-                if item:IsA("TextLabel") then
-                    text = text .. " " .. item.Text
-                end
-            end
-
-            if text:upper():find("REEL") then
-                return obj
-            end
-        end
-    end
-end
-
 local function getStatus()
-    if not statusLabel or not isVisible(statusLabel) then
+    local label = getStatusLabel()
+
+    if not label or not visible(label) then
         return "UNKNOWN"
     end
 
-    local text = statusLabel.Text:upper()
+    local text = label.Text:upper()
 
     if text:find("LINE RUNNING") then
         return "RUNNING"
@@ -74,33 +54,45 @@ local function getStatus()
     return "UNKNOWN"
 end
 
-if not statusLabel then
-    warn("Fishing status label not found")
-    warn("Expected: FishingHUD.Canvas.Fight.Frame.Frame.Label")
-    return
+local function findReel()
+    for _, obj in ipairs(gui:GetDescendants()) do
+        if obj:IsA("GuiButton") and visible(obj) then
+            local text = ""
+
+            if obj:IsA("TextButton") then
+                text = obj.Text
+            end
+
+            for _, child in ipairs(obj:GetDescendants()) do
+                if child:IsA("TextLabel") then
+                    text = text .. " " .. child.Text
+                end
+            end
+
+            if text:upper():find("REEL") then
+                return obj
+            end
+        end
+    end
 end
 
-print("Auto Reel v3 started")
-print("Status label:", statusLabel:GetFullName())
+print("Auto Reel V4 started")
 
-local lastStatus = ""
+local previousStatus = ""
 
 while task.wait(0.15) do
     local status = getStatus()
 
-    if status ~= lastStatus then
+    if status ~= previousStatus then
         print("Fishing status:", status)
-        lastStatus = status
+        previousStatus = status
     end
 
-    if status == "RUNNING" then
-        -- Pause reeling while line is running
+    if status == "REEL" then
+        local button = findReel()
 
-    elseif status == "REEL" then
-        local reel = findReel()
-
-        if reel and firesignal then
-            firesignal(reel.Activated)
+        if button and firesignal then
+            firesignal(button.Activated)
         end
     end
 end
