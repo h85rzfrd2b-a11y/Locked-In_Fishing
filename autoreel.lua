@@ -2,7 +2,7 @@
 
 -- Locked In Fishing | Delta iOS
 
--- Action Control Inspector
+-- Action Inspector V2
 
 local player = game:GetService("Players").LocalPlayer
 
@@ -16,13 +16,17 @@ local action = canvas:WaitForChild("Action")
 
 local button = action:WaitForChild("TextButton")
 
-print("=== ACTION CONTROL INSPECTOR ===")
+print("=== ACTION INSPECTOR V2 ===")
 
-for _, obj in ipairs(button:GetDescendants()) do
+local function inspect(obj)
 
     local text = ""
 
-    if obj:IsA("TextLabel") or obj:IsA("TextButton") then
+    if obj:IsA("TextLabel")
+
+    or obj:IsA("TextButton")
+
+    or obj:IsA("TextBox") then
 
         text = obj.Text
 
@@ -30,15 +34,21 @@ for _, obj in ipairs(button:GetDescendants()) do
 
     print(
 
-        obj:GetFullName(),
+        "PATH:", obj:GetFullName(),
 
-        "CLASS:", obj.ClassName,
+        "| CLASS:", obj.ClassName,
 
-        "TEXT:", text,
-
-        "VISIBLE:", obj.Visible
+        "| TEXT:", text
 
     )
+
+end
+
+inspect(button)
+
+for _, obj in ipairs(button:GetDescendants()) do
+
+    inspect(obj)
 
 end
 
