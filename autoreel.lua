@@ -1,98 +1,71 @@
 
 -- Locked In Fishing | Delta iOS
--- Auto Reel V4
+-- Auto Reel V5
 
 local Players = game:GetService("Players")
 local player = Players.LocalPlayer
 local gui = player:WaitForChild("PlayerGui")
 
-local function getStatusLabel()
+local function getFishingControls()
     local hud = gui:FindFirstChild("FishingHUD")
-    if not hud then return nil end
+    local canvas = hud and hud:FindFirstChild("Canvas")
+    local action = canvas and canvas:FindFirstChild("Action")
+    local button = action and action:FindFirstChild("TextButton")
+    local line = button and button:FindFirstChild("Line")
 
-    local canvas = hud:FindFirstChild("Canvas")
-    local fight = canvas and canvas:FindFirstChild("Fight")
-    local frame1 = fight and fight:FindFirstChild("Frame")
-    local frame2 = frame1 and frame1:FindFirstChild("Frame")
-
-    return frame2 and frame2:FindFirstChild("Label")
+    return button, line
 end
 
-local function visible(obj)
-    local current = obj
-
-    while current and current ~= gui do
-        if current:IsA("GuiObject") and not current.Visible then
-            return false
-        end
-
-        if current:IsA("ScreenGui") and not current.Enabled then
-            return false
-        end
-
-        current = current.Parent
-    end
-
-    return true
-end
-
-local function getStatus()
-    local label = getStatusLabel()
-
-    if not label or not visible(label) then
+local function getStatus(line)
+    if not line or not line:IsA("TextLabel") then
         return "UNKNOWN"
     end
 
-    local text = label.Text:upper()
+    local text = line.Text:upper()
 
     if text:find("LINE RUNNING") then
         return "RUNNING"
-    elseif text:find("SLACK") or text:find("REEL") then
+    end
+
+    if text:find("SLACK") or text:find("REEL") then
         return "REEL"
     end
 
     return "UNKNOWN"
 end
 
-local function findReel()
-    for _, obj in ipairs(gui:GetDescendants()) do
-        if obj:IsA("GuiButton") and visible(obj) then
-            local text = ""
-
-            if obj:IsA("TextButton") then
-                text = obj.Text
-            end
-
-            for _, child in ipairs(obj:GetDescendants()) do
-                if child:IsA("TextLabel") then
-                    text = text .. " " .. child.Text
-                end
-            end
-
-            if text:upper():find("REEL") then
-                return obj
-            end
-        end
-    end
-end
-
-print("Auto Reel V4 started")
+print("=== AUTO REEL V5 STARTED ===")
 
 local previousStatus = ""
 
 while task.wait(0.15) do
-    local status = getStatus()
+    local button, line = getFishingControls()
+
+    if not button or not line then
+        if previousStatus ~= "NOT FOUND" then
+            warn("Fishing controls not found")
+            previousStatus = "NOT FOUND"
+        end
+        continue
+    end
+
+    local status = getStatus(line)
 
     if status ~= previousStatus then
-        print("Fishing status:", status)
+        print("FISHING STATUS:", status)
+        print("ACTION TEXT:", line.Text)
         previousStatus = status
     end
 
-    if status == "REEL" then
-        local button = findReel()
+    if status == "RUNNING" then
+        -- Pause reeling while line is running
 
-        if button and firesignal then
+    elseif status == "REEL" then
+        if firesignal then
             firesignal(button.Activated)
+        else
+            warn("Delta firesignal unavailable")
+            break
         end
     end
 end
