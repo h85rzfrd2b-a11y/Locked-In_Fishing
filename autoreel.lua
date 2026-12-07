@@ -2,54 +2,58 @@
 
 -- Locked In Fishing | Delta iOS
 
--- Action Inspector V2
+-- Auto Reel V6
 
-local player = game:GetService("Players").LocalPlayer
+local Players = game:GetService("Players")
+
+local player = Players.LocalPlayer
 
 local gui = player:WaitForChild("PlayerGui")
 
-local hud = gui:WaitForChild("FishingHUD")
+local function findControls()
 
-local canvas = hud:WaitForChild("Canvas")
+    local hud = gui:FindFirstChild("FishingHUD")
 
-local action = canvas:WaitForChild("Action")
+    local canvas = hud and hud:FindFirstChild("Canvas")
 
-local button = action:WaitForChild("TextButton")
+    local action = canvas and canvas:FindFirstChild("Action")
 
-print("=== ACTION INSPECTOR V2 ===")
+    local button = action and action:FindFirstChild("TextButton")
 
-local function inspect(obj)
+    local content = button and button:FindFirstChild("Content")
 
-    local text = ""
+    local label = content and content:FindFirstChild("TextLabel")
 
-    if obj:IsA("TextLabel")
+    return button, label
 
-    or obj:IsA("TextButton")
+end
 
-    or obj:IsA("TextBox") then
+print("=== AUTO REEL V6 STARTED ===")
 
-        text = obj.Text
+while task.wait(0.15) do
+
+    local button, label = findControls()
+
+    if not button or not label then
+
+        continue
 
     end
 
-    print(
+    if not button.Visible then
 
-        "PATH:", obj:GetFullName(),
+        continue
 
-        "| CLASS:", obj.ClassName,
+    end
 
-        "| TEXT:", text
+    if label.Text:upper():find("REEL") then
 
-    )
+        if firesignal then
 
-end
+            firesignal(button.Activated)
 
-inspect(button)
+        end
 
-for _, obj in ipairs(button:GetDescendants()) do
-
-    inspect(obj)
+    end
 
 end
-
-print("=== INSPECTION COMPLETE ===")
