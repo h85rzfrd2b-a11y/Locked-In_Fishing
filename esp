@@ -1,0 +1,26 @@
+
+-- Locked In Fishing | Target Fish Scanner
+
+local targets = {
+    ["striped marlin"] = true,
+    ["goblin shark"] = true
+}
+
+print("=== TARGET FISH SCAN ===")
+
+for _, obj in ipairs(workspace:GetDescendants()) do
+    local name = obj.Name:lower()
+
+    for target, _ in pairs(targets) do
+        if name:find(target, 1, true) then
+            print(
+                "TARGET FOUND:",
+                obj:GetFullName(),
+                "CLASS:",
+                obj.ClassName
+            )
+        end
+    end
+end
+
+print("=== SCAN COMPLETE ===")
