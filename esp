@@ -1,26 +1,31 @@
 
--- Locked In Fishing | Target Fish Scanner
+-- LOCKED IN FISHING
+-- BROAD WORKSPACE SCANNER
 
-local targets = {
-    ["striped marlin"] = true,
-    ["goblin shark"] = true
-}
+local Workspace = game:GetService("Workspace")
 
-print("=== TARGET FISH SCAN ===")
+print("=== WORKSPACE SCAN START ===")
 
-for _, obj in ipairs(workspace:GetDescendants()) do
+local count = 0
+
+for _, obj in ipairs(Workspace:GetDescendants()) do
     local name = obj.Name:lower()
 
-    for target, _ in pairs(targets) do
-        if name:find(target, 1, true) then
-            print(
-                "TARGET FOUND:",
-                obj:GetFullName(),
-                "CLASS:",
-                obj.ClassName
-            )
-        end
+    if name:find("fish")
+    or name:find("shark")
+    or name:find("marlin")
+    or name:find("bait")
+    or name:find("catch")
+    or name:find("model") then
+
+        count += 1
+
+        print(
+            "FOUND:", obj:GetFullName(),
+            "| CLASS:", obj.ClassName
+        )
     end
 end
 
-print("=== SCAN COMPLETE ===")
+print("TOTAL MATCHES:", count)
+print("=== WORKSPACE SCAN END ===")
